@@ -48,6 +48,14 @@ test("findFormRows: タイトルと時刻が同じ行の子なら、行を見分
   assert.equal(findFormRows(asElement(title), asElement(time)), null);
 });
 
+test("findFormRows: 時刻の欄が行に包まれず共通の親の直下にあるなら、時刻の行が分からないので null", () => {
+  const root = node(null, "root");
+  const titleRow = node(root, "titleRow");
+  const title = node(titleRow, "title");
+  const time = node(root, "time");
+  assert.equal(findFormRows(asElement(title), asElement(time)), null);
+});
+
 test("findDateTimeBlockEnd: 閉じたダイアログは タイムゾーン・繰り返さない の行を返す", () => {
   const { els } = buildLayout(closedNames);
   assert.equal(findDateTimeBlockEnd(asElement(at(els, 2))), at(els, 3));
