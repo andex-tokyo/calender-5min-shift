@@ -54,7 +54,8 @@ export const findFormRows = (titleEl: Element, timeEl: Element): FormRows | null
   }
   const titleRow = ancestorDirectlyUnder(common, titleEl);
   const dateTimeRow = ancestorDirectlyUnder(common, timeEl);
-  if (!titleRow || !dateTimeRow || titleRow === dateTimeRow) {
+  // タイトルと時刻の欄が同じ親の直下に並ぶなら、行を見分けられない。
+  if (!titleRow || !dateTimeRow || titleRow === dateTimeRow || (titleRow === titleEl && dateTimeRow === timeEl)) {
     return null;
   }
   return { titleRow, dateTimeRow };
