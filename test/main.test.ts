@@ -130,7 +130,7 @@ test("main: 設定を読み込む前は手動モードで出し、読み込ん�
   assert.equal(page.startItems[0].getAttribute(LABEL_ATTR), "09:00 (+5m)");
 });
 
-test("main: 読み込んだあとの onChange のたびに出し直す", async () => {
+test("main: 設定が変わるたびに出し直す", async () => {
   const page = fakeEditPage();
   const fake = fakeWin(page);
   const chrome = fakeChrome(false);
@@ -143,6 +143,18 @@ test("main: 読み込んだあとの onChange のたびに出し直す", async (
   chrome.change(false);
   assert.equal(page.rows(), 1);
   assert.equal(page.startItems[0].getAttribute(LABEL_ATTR), null);
+});
+
+test("main: 設定の読み込みが終わる前に変わったら、変わった値を使い、あとから届いた読み込みの値で戻さない", async () => {
+  const page = fakeEditPage();
+  const fake = fakeWin(page);
+  const chrome = fakeChrome(false);
+  main(fake.win, chrome.chromeApi);
+  chrome.change(true);
+  chrome.release();
+  await flush();
+  assert.equal(page.rows(), 0);
+  assert.equal(page.startItems[0].getAttribute(LABEL_ATTR), "09:00 (+5m)");
 });
 
 test("main: chromeApi が無ければ manual", async () => {

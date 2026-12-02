@@ -31,7 +31,17 @@ export const main = (win: BrowserWindow, chromeApi?: ChromeStorageApi): void => 
   const runInTurn = (job: () => Promise<void>): Promise<void> => locks.request(TIME_CHANGE_LOCK, job);
   let refreshForm: RefreshForm = REFRESH_FORM_BY_MODE[DEFAULT_MODE];
 
-  modeSetting.load().then(onModeChanged).then(() => modeSetting.onChange(onModeChanged));
+  // 読み込みの途中で設定が変わったら、変わった値の方が新しいので、読み込みの値は捨てる。
+  let changedBeforeLoad = false;
+  modeSetting.onChange((changed) => {
+    changedBeforeLoad = true;
+    onModeChanged(changed);
+  });
+  modeSetting.load().then((loaded) => {
+    if (!changedBeforeLoad) {
+      onModeChanged(loaded);
+    }
+  });
   new win.MutationObserver(onPageChanged).observe(win.document.body, { childList: true, subtree: true });
   win.addEventListener("resize", onPageChanged);
   win.document.addEventListener("click", onClick, BEFORE_GOOGLE_HANDLES_CLICK);
