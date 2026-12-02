@@ -103,6 +103,18 @@ test("開始の dropdown の印付け: 印の付いた項目の文字が 23:55 �
   assert.equal(o.id, "lbT235500");
 });
 
+test("開始の dropdown の印付け: 印の付いた項目の文字が読めなくなれば、印を外し、元の時刻に戻せないことを console.error に残す", (c) => {
+  const error = c.mock.method(console, "error", () => {});
+  const o = fakeDropdownItem("09:00", "T090000", "lbT090000");
+  markStartDropdown(asDropdownItems(o));
+  o.textContent = "abc";
+  markStartDropdown(asDropdownItems(o));
+  assert.equal(o.getAttribute(LABEL_ATTR), null);
+  assert.equal(o.dataset.ical, "T090500");
+  assert.equal(error.mock.callCount(), 1);
+  assert.match(String(error.mock.calls[0]!.arguments.join(" ")), /abc/);
+});
+
 // 実機(2026-11-27): 開始 12:05 の終了の候補は「午後12:05（0 分）」「午後12:20（15 分）」「午後12:35（30 分）」
 // 「午後1:05（1 時間）」「午後1:35（1.5 時間）」…「午前2:05（14 時間）」。data-ical を書き換えると選択に使われる。
 test("shiftedEndItemDisplay: 開始がずらし済みなら5分前の区切りの時刻と、実際の長さにする", () => {
@@ -159,7 +171,8 @@ test("終了の dropdown の mark: 印の付いた項目が開始の変更で隠
   assert.equal(o.id, "eT123500");
 });
 
-test("終了の dropdown の mark: 印や hidden の付いた項目の文字が読めなくなれば、印も hidden も外す", () => {
+test("終了の dropdown の mark: 印や hidden の付いた項目の文字が読めなくなれば、印も hidden も外す", (c) => {
+  c.mock.method(console, "error", () => {});
   const marked = fakeDropdownItem("午後12:35（30 分）", "T123500", "eT123500");
   const hidden = fakeDropdownItem("午後12:05（0 分）", "T120500", "eT120500");
   markEndDropdown(asDropdownItems(marked, hidden), MinuteOfDay.of(725));

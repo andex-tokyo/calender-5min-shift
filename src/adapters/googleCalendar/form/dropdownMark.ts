@@ -81,7 +81,10 @@ const removeShiftedLabelAndRestoreIcal = (item: HTMLElement): void => {
     return;
   }
   const original = icalOfOriginalText(item);
-  if (original !== undefined && item.dataset.ical !== undefined) {
+  if (original === undefined) {
+    // 選ぶと+5分ずれたままになる。Google が項目を描き直せば直る。
+    console.error("[shift5min] shifted item text not parsed, ical left shifted:", item.textContent);
+  } else if (item.dataset.ical !== undefined) {
     setIcal(item, original);
   }
   setMark(item, LABEL_ATTR, null);
