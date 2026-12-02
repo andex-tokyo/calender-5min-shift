@@ -98,3 +98,8 @@ test("replaceTime: 最初の時刻を同じ表記で置き換え、他の文字�
 test("replaceTime: 時刻が2つある文字では、最初の時刻だけを置き換える", () => {
   assert.equal(TimeText.of("10:00〜10:30").replaceTime(MinuteOfDay.of(605)), "10:05〜10:30");
 });
+
+test("replaceTime: am/pm の無い表記では、時刻のあとの空白を残す", () => {
+  assert.equal(TimeText.of("10:00 - 10:30").replaceTime(MinuteOfDay.of(605)), "10:05 - 10:30");
+  assert.equal(TimeText.of("12:35 (30 mins)").replaceTime(MinuteOfDay.of(750)), "12:30 (30 mins)");
+});

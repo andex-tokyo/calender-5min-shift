@@ -10,8 +10,9 @@ const DEFAULT_NOTATION: Notation = { type: '24h' };
 const MAX_MINUTE = 59;
 
 // 時・分の前後に数字が続くもの(112:00, 10:300)は時刻として拾わない。
+// am/pm の前の空白は am/pm があるときだけ拾う(無いときに拾うと、置き換えで後ろの空白が消える)。
 const TIME_IN_TEXT =
-  /(午前|午後)?\s*(?<!\d)(\d{1,2}):(\d{2})(?!\d)(\s*)([APap][Mm])?/;
+  /(午前|午後)?\s*(?<!\d)(\d{1,2}):(\d{2})(?!\d)(?:(\s*)([APap][Mm]))?/;
 
 // 日本語は 午前0時/午後0時 も 午前12時/午後12時 も使う。
 const HOUR_RANGE: Record<Notation['type'], { min: number; max: number }> = {
