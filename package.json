@@ -1,0 +1,14 @@
+{
+  "name": "calender-5min-shift",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "tsc --noEmit && node --test 'test/**/*.test.ts' 'popup/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
