@@ -44,6 +44,14 @@
   background-color: rgba(11, 87, 208, 0.12);
 }
 
+/* 押せないとき(短すぎる・日付をまたぐ予定)。:hover・:active より後に置いて色を上書きする */
+.shift5min-row .custom-shift-button:disabled {
+  border-color: color-mix(in srgb, var(--gm3-sys-color-on-surface, #1f1f1f) 12%, transparent);
+  background-color: transparent;
+  color: color-mix(in srgb, var(--gm3-sys-color-on-surface, #1f1f1f) 38%, transparent);
+  cursor: default;
+}
+
 /* 自動モードの開始のドロップダウン: 元の文字(textContent)は見えなくし、ずらした時刻 + 印を ::after で出す */
 [role="option"][data-shift5min-label] {
   font-size: 0;

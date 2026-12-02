@@ -15,7 +15,10 @@ import { alignRowToTitle, mountShiftButton, unmountShiftButton } from "./form/sh
 
 export const shiftButtonOf = (form: EventForm, fallbackLang: string): ShiftButton => ({
   show(direction, onClick) {
-    alignRowToTitle(mountShiftButton(form, { onClick, fallbackLang, direction }), form.titleEl);
+    alignRowToTitle(mountShiftButton(form, { onClick, fallbackLang, direction, disabled: false }), form.titleEl);
+  },
+  showDisabled(direction, onClick) {
+    alignRowToTitle(mountShiftButton(form, { onClick, fallbackLang, direction, disabled: true }), form.titleEl);
   },
   hide: () => unmountShiftButton(form),
 });

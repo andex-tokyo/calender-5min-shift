@@ -54,27 +54,29 @@ test("saveAutoShift: autoShift のキーで保存する", async () => {
   assert.deepEqual(storage.calls.set, [{ autoShift: true }, { autoShift: false }]);
 });
 
-test("initPopup: 言語に合わせた文言を出す", async () => {
-  for (const [language, expected] of [
-    ["ja-JP", "自動で5分ずらす"],
-    ["en-US", "Auto shift 5min"],
+test("initPopup: 言語に合わせて、設定の名前と注意書きを出す", async () => {
+  for (const [language, expectedLabel, expectedNote] of [
+    ["ja-JP", "自動で5分ずらす", "※ 手動・自動とも、日付をまたぐ予定では使えません"],
+    ["en-US", "Auto shift 5min", "* Manual or auto, not available for events that cross midnight"],
   ] as const) {
     const label = { textContent: "" };
-    await initPopup({ checkbox: fakeCheckbox(), label, storage: fakeStorage(), language });
-    assert.equal(label.textContent, expected, language);
+    const note = { textContent: "" };
+    await initPopup({ checkbox: fakeCheckbox(), label, note, storage: fakeStorage(), language });
+    assert.equal(label.textContent, expectedLabel, language);
+    assert.equal(note.textContent, expectedNote, language);
   }
 });
 
 test("initPopup: 保存した値をチェックボックスに出す", async () => {
   const checkbox = fakeCheckbox();
-  await initPopup({ checkbox, label: { textContent: "" }, storage: fakeStorage({ autoShift: true }), language: "en" });
+  await initPopup({ checkbox, label: { textContent: "" }, note: { textContent: "" }, storage: fakeStorage({ autoShift: true }), language: "en" });
   assert.equal(checkbox.checked, true);
 });
 
 test("initPopup: チェックボックスを変えたら、その値を保存する", async () => {
   const storage = fakeStorage({ autoShift: true });
   const checkbox = fakeCheckbox();
-  await initPopup({ checkbox, label: { textContent: "" }, storage, language: "en" });
+  await initPopup({ checkbox, label: { textContent: "" }, note: { textContent: "" }, storage, language: "en" });
   checkbox.checked = false;
   await checkbox.fire("change");
   assert.deepEqual(storage.calls.set, [{ autoShift: false }]);
@@ -93,7 +95,7 @@ test("initPopup: 保存した値を読み終えるまでチェックボックス
     set: async (): Promise<void> => {},
   };
   const checkbox = fakeCheckbox();
-  const pending = initPopup({ checkbox, label: { textContent: "" }, storage, language: "en" });
+  const pending = initPopup({ checkbox, label: { textContent: "" }, note: { textContent: "" }, storage, language: "en" });
   assert.equal(checkbox.disabled, true);
   release();
   await pending;
@@ -107,6 +109,6 @@ test("initPopup: 保存した値を読めなければ失敗を返し、チェッ
     set: async (): Promise<void> => {},
   };
   const checkbox = fakeCheckbox();
-  await assert.rejects(initPopup({ checkbox, label: { textContent: "" }, storage, language: "en" }), /storage unavailable/);
+  await assert.rejects(initPopup({ checkbox, label: { textContent: "" }, note: { textContent: "" }, storage, language: "en" }), /storage unavailable/);
   assert.equal(checkbox.disabled, false);
 });

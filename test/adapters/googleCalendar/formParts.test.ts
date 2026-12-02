@@ -87,3 +87,14 @@ test("formParts + refreshForm manual: 開始がずらし済み(12:05)なら終�
   assert.equal(restored.getAttribute(LABEL_ATTR), null);
   assert.equal(restored.dataset.ical, "T123500");
 });
+
+test("formParts + refreshForm manual: 開始を5分動かせない予定ではボタンを押せない状態で出し、動かせる予定では押せる状態に戻す", () => {
+  const run = (end: string) => {
+    const page = fakeEditPage({ start: "10:00", end });
+    const form: Loose = detectEventForm(page.doc, page.location);
+    renderFormForMode(form, "manual", { onShiftRequested() {}, fallbackLang: "en" });
+    return page.root.querySelectorAll(".shift5min-row")[0].children[0];
+  };
+  assert.equal(run("10:05").disabled, true);
+  assert.equal(run("10:30").disabled, false);
+});

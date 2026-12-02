@@ -2,7 +2,7 @@ import type { Shift } from "../../../domain/timeRange.ts";
 import { SHIFT_ROW_CLASS } from "./calendarDom.ts";
 import type { EventForm } from "./eventForm.ts";
 
-export type MountOptions = { onClick: () => void; fallbackLang: string; direction: Shift };
+export type MountOptions = { onClick: () => void; fallbackLang: string; direction: Shift; disabled: boolean };
 
 type MountTarget = Pick<EventForm, "root" | "dateTimeEnd">;
 
@@ -19,6 +19,9 @@ export const shiftButtonLabel = (lang: string, direction: Shift): string => {
   }
   return isJapanese ? "5分ずらす" : "Shift 5min";
 };
+
+export const shiftButtonDisabledReason = (lang: string): string =>
+  lang.startsWith("ja") ? "この予定は5分動かせません" : "This event can't be moved by 5 minutes";
 
 export const createShiftRow = (
   doc: Document,
@@ -86,18 +89,35 @@ export const relabelShiftButton = (row: Pick<Element, "querySelector">, label: s
   }
 };
 
+// 変わったときだけ書く(DOM に触れない)。
+const setButtonDisabled = (row: Pick<Element, "querySelector">, disabled: boolean, reason: string): void => {
+  const button = row.querySelector("button");
+  if (!button) {
+    return;
+  }
+  if (button.disabled !== disabled) {
+    button.disabled = disabled;
+  }
+  const title = disabled ? reason : "";
+  if (button.title !== title) {
+    button.title = title;
+  }
+};
+
 // 既に行があれば再利用して文言だけ合わせ、onClick は使わない(行を作った時点のフォームに束ねたハンドラが残る)。
 export const mountShiftButton = (
   form: MountTarget,
-  { onClick, fallbackLang, direction }: MountOptions,
+  { onClick, fallbackLang, direction, disabled }: MountOptions,
 ): HTMLElement => {
-  const label = shiftButtonLabel(pageLangOrFallback(form, fallbackLang), direction);
+  const lang = pageLangOrFallback(form, fallbackLang);
+  const label = shiftButtonLabel(lang, direction);
   const [existing, ...extras] = shiftRowsIn(form);
   extras.forEach((extra) => extra.remove());
   if (existing) {
     relabelShiftButton(existing, label);
   }
   const row = existing ?? createShiftRow(form.root.ownerDocument, label, onClick);
+  setButtonDisabled(row, disabled, shiftButtonDisabledReason(lang));
   return placeRowAfter(row, form.dateTimeEnd);
 };
 

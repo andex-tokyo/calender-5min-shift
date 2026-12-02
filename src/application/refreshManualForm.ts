@@ -10,5 +10,15 @@ export const refreshManualForm: RefreshForm = ({ findFormParts, shiftStart }) =>
   const shownTimeRange = timeFields.read();
   refreshEndDropdown(endDropdown, shownTimeRange);
   startDropdown.restore();
-  button.show(shownTimeRange !== "unreadable" ? shownTimeRange.shiftOnToggle() : "later", () => shiftStart(timeFields));
+  if (shownTimeRange === "unreadable") {
+    button.show("later", () => shiftStart(timeFields));
+    return;
+  }
+  const direction = shownTimeRange.shiftOnToggle();
+  const onClick = () => shiftStart(timeFields);
+  if (shownTimeRange.toggleShift() === "cannotMove") {
+    button.showDisabled(direction, onClick);
+    return;
+  }
+  button.show(direction, onClick);
 };

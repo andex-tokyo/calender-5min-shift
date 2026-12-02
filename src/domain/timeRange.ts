@@ -33,6 +33,12 @@ export class TimeRange {
     return this.start === other.start && this.end === other.end;
   }
 
+  // 終了は時刻しか持たないので、日付をまたぐ予定と長さ0の予定はどちらも真になる。
+  // 24時間以上の予定は見分けられない。
+  endIsNotAfterStart(): boolean {
+    return !this.start.isBefore(this.end);
+  }
+
   isShifted(): boolean {
     return isShiftedTime(this.start);
   }
@@ -47,12 +53,13 @@ export class TimeRange {
 
   moveStart(shift: Shift): MoveResult {
     const minutes = minutesOf(shift);
-    // 開始は同じ日に収める。終了は翌日の0時台もありうるので、日をまたいでよい。
+    // 開始も、Google が動かす終了も同じ日に収める。日付をまたぐと終了を元の日に戻せない。
     const start = this.start.plusWithinDay(minutes);
-    if (start === "outOfDay" || !start.isBefore(this.end)) {
+    const end = this.end.plusWithinDay(minutes);
+    if (start === "outOfDay" || end === "outOfDay" || !start.isBefore(this.end)) {
       return "cannotMove";
     }
-    return TimeRange.of(start, this.end.plusAcrossDays(minutes));
+    return TimeRange.of(start, end);
   }
 
   canAutoShift(): boolean {

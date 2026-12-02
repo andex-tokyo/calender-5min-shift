@@ -31,7 +31,15 @@ test("toggleShift: ずらし済みなら5分戻し、それ以外は5分ずら�
 test("moveStart: 開始を5分動かし、Google が長さを保って終了も動かしたあとの時間を返す", () => {
   assert.deepEqual(rangeOf(600, 630).moveStart("later"), moved(605, 635));
   assert.deepEqual(rangeOf(515, 540).moveStart("earlier"), moved(510, 535));
-  assert.deepEqual(rangeOf(1380, 1438).moveStart("later"), moved(1385, 3));
+});
+
+// 日付をまたぐと、Google は終了日を開始の日に戻さないので、終了を元の時刻に選び直すと24時間ずれる(2026-12-02 実機で確認)。
+test("moveStart: Google が終了を翌日に送る・もともと日付をまたいでいるなら cannotMove", () => {
+  assert.deepEqual(rangeOf(1380, 1435).moveStart("later"), cannotMove);
+  assert.deepEqual(rangeOf(1380, 1438).moveStart("later"), cannotMove);
+  assert.deepEqual(rangeOf(1380, 30).moveStart("later"), cannotMove);
+  assert.deepEqual(rangeOf(1415, 0).moveStart("earlier"), cannotMove);
+  assert.deepEqual(rangeOf(1380, 1434).moveStart("later"), moved(1385, 1439));
 });
 
 test("moveStart: 0時より前・日付をまたぐ・終了以降になるなら cannotMove", () => {
@@ -59,4 +67,11 @@ test("equals: 開始と終了が同じなら等しい", () => {
   assert.equal(rangeOf(600, 630).equals(rangeOf(600, 630)), true);
   assert.equal(rangeOf(600, 630).equals(rangeOf(600, 660)), false);
   assert.equal(rangeOf(600, 630).equals(rangeOf(605, 630)), false);
+});
+
+test("endIsNotAfterStart: 終了の時刻が開始以前(日付をまたぐ・長さ0)なら真", () => {
+  assert.equal(rangeOf(1380, 30).endIsNotAfterStart(), true);
+  assert.equal(rangeOf(600, 600).endIsNotAfterStart(), true);
+  assert.equal(rangeOf(600, 601).endIsNotAfterStart(), false);
+  assert.equal(rangeOf(1380, 1439).endIsNotAfterStart(), false);
 });

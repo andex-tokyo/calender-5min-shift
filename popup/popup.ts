@@ -5,7 +5,7 @@ import {
 } from '../src/adapters/chromeStorage/chromeModeSetting.ts';
 
 type Lang = 'ja' | 'en';
-type Messages = { readonly label: string };
+type Messages = { readonly label: string; readonly note: string };
 type Items = Record<string, unknown>;
 
 export type PopupStorage = {
@@ -22,8 +22,8 @@ export type PopupCheckbox = {
 export type PopupLabel = { textContent: string | null };
 
 const MESSAGES: Readonly<Record<Lang, Messages>> = {
-  ja: { label: '自動で5分ずらす' },
-  en: { label: 'Auto shift 5min' },
+  ja: { label: '自動で5分ずらす', note: '※ 手動・自動とも、日付をまたぐ予定では使えません' },
+  en: { label: 'Auto shift 5min', note: '* Manual or auto, not available for events that cross midnight' },
 };
 
 export const resolveLang = (languageTag: string | undefined): Lang =>
@@ -44,15 +44,19 @@ export const saveAutoShift = (
 export const initPopup = async ({
   checkbox,
   label,
+  note,
   storage,
   language,
 }: {
   readonly checkbox: PopupCheckbox;
   readonly label: PopupLabel;
+  readonly note: PopupLabel;
   readonly storage: PopupStorage;
   readonly language: string | undefined;
 }): Promise<void> => {
-  label.textContent = messagesFor(resolveLang(language)).label;
+  const messages = messagesFor(resolveLang(language));
+  label.textContent = messages.label;
+  note.textContent = messages.note;
   checkbox.addEventListener('change', () => saveAutoShift(storage, checkbox.checked));
   // 古い保存値での上書きを防ぐため、読み込み完了まで操作させない
   checkbox.disabled = true;
@@ -85,6 +89,7 @@ const startInBrowser = (chrome: NonNullable<BrowserGlobal['chrome']>): void => {
     initPopup({
       checkbox: requireElement('auto-shift', HTMLInputElement),
       label: requireElement('auto-shift-label', HTMLElement),
+      note: requireElement('auto-shift-note', HTMLElement),
       storage: chrome.storage.sync,
       language,
     });

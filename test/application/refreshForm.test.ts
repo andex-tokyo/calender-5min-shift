@@ -21,6 +21,10 @@ const recordParts = () => {
       calls.push(`button.show:${direction}`);
       onClicks.push(onClick);
     },
+    showDisabled: (direction, onClick) => {
+      calls.push(`button.showDisabled:${direction}`);
+      onClicks.push(onClick);
+    },
     hide: () => calls.push("button.hide"),
   };
   const startDropdown: StartFieldDropdown = {
@@ -59,6 +63,35 @@ test("refreshManualForm: 開始がずらし済みなら、ボタンは戻す向�
     calls: ["endDropdown.mark:10:05", "startDropdown.restore", "button.show:earlier"],
     shifts: 0,
   });
+});
+
+test("refreshManualForm: 開始を5分動かせない(短すぎる・日付をまたぐ)なら、ボタンを押せない状態で出す", () => {
+  assert.deepEqual(apply(refreshManualForm, 600, 605, false).calls, [
+    "endDropdown.restore",
+    "startDropdown.restore",
+    "button.showDisabled:later",
+  ]);
+  assert.deepEqual(apply(refreshManualForm, 1380, 1435, false).calls.at(-1), "button.showDisabled:later");
+});
+
+test("refreshManualForm: 戻す向きなら動かせるときは、ずらす向きで動かせなくてもボタンを押せる状態で出す", () => {
+  assert.deepEqual(apply(refreshManualForm, 1385, 1437, false).calls.at(-1), "button.show:earlier");
+});
+
+// 押せないボタンはクリックを出さないが、行を使い回すので押せるようになったときのために同じ onClick を渡す。
+test("refreshManualForm: 押せない状態で出すときも、見つけたフォームの時刻の欄でずらす onClick を渡す", () => {
+  const { onClicks, parts, shifted } = applyWith(refreshManualForm, fakeTimeFields(600, 605).timeFields, false);
+  onClicks[0]!();
+  assert.deepEqual(shifted, [parts.timeFields]);
+});
+
+// 日付をまたぐと、終了の候補は開始からの並びでなく、ただの15分刻みになる(2026-12-02 実機で確認)。
+test("refreshManualForm: 開始がずらし済みでも、日付をまたぐ予定なら終了のドロップダウンは戻す", () => {
+  assert.deepEqual(apply(refreshManualForm, 1385, 5, false).calls, [
+    "endDropdown.restore",
+    "startDropdown.restore",
+    "button.showDisabled:earlier",
+  ]);
 });
 
 test("refreshAutoForm: ボタンを隠して開始のドロップダウンに印を付け、新しい予定で開始がずらせるなら1回ずらす", () => {

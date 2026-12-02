@@ -2,8 +2,20 @@ body {
   width: 220px;
   margin: 0;
   padding: 12px;
+  font-size: 14px;
+}
+
+.setting {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+}
+
+/* 自動の設定だけの注釈に見えないよう、区切り線の下に字下げせずに置く */
+.note {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #dadce0;
+  font-size: 12px;
+  color: #5f6368;
 }

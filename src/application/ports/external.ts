@@ -20,6 +20,9 @@ export type TimeFields = {
 // direction は押したときの向き(later なら「5分ずらす」、earlier なら「5分戻す」)。
 export type ShiftButton = {
   show(direction: Shift, onClick: () => void): void;
+  // 押せない状態で出す。開始を5分動かせない予定(短すぎる・日付をまたぐ)に使う。
+  // 行は使い回すので、押せるようになったときのために onClick も渡す。
+  showDisabled(direction: Shift, onClick: () => void): void;
   hide(): void;
 };
 

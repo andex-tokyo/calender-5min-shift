@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { EventForm } from "../../../../src/adapters/googleCalendar/form/eventForm.ts";
 import { shiftButtonLabel,
+  shiftButtonDisabledReason,
   createShiftRow,
   alignRowToTitle,
   placeRowAfter,
@@ -140,7 +141,7 @@ const shiftRowNamed = (name: string): TreeEl => {
 
 test("mountShiftButton: まとまりの最後の直後に行を1つ置く", () => {
   const { root, els, form } = mountedEndOf(openNames, 4);
-  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later" }));
+  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later", disabled: false }));
   assert.equal(at(els, 4).nextElementSibling, row);
   assert.equal(row.parentElement, root);
   assert.equal(shiftRowsOf(root).length, 1);
@@ -148,7 +149,7 @@ test("mountShiftButton: まとまりの最後の直後に行を1つ置く", () =
 
 test("mountShiftButton: 子が開いた並びに替わったら、行は新しいまとまりの直後へ移る", () => {
   const { root, form } = mountedEndOf(closedNames, 3);
-  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later" }));
+  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later", disabled: false }));
   // 行は古い位置に残したまま、子を開いた状態の並びに差し替える
   const open = openNames.map(rowSpecOf);
   root.children.slice().forEach((c) => {
@@ -158,7 +159,7 @@ test("mountShiftButton: 子が開いた並びに替わったら、行は新し�
   });
   open.forEach((el) => root.insertBefore(el, row));
   const next = asForm({ ...form, dateTimeEnd: at(open, 4) });
-  const moved = rowOf(mountShiftButton(next, { onClick: noop, fallbackLang: "en", direction: "later" }));
+  const moved = rowOf(mountShiftButton(next, { onClick: noop, fallbackLang: "en", direction: "later", disabled: false }));
   assert.equal(moved, row);
   assert.equal(at(open, 4).nextElementSibling, row);
   assert.equal(shiftRowsOf(root).length, 1);
@@ -166,7 +167,7 @@ test("mountShiftButton: 子が開いた並びに替わったら、行は新し�
 
 test("mountShiftButton: 何度呼んでも行は1つ", () => {
   const { root, form } = mountedEndOf(openNames, 4);
-  const opts = { onClick: noop, fallbackLang: "en", direction: "later" } as const;
+  const opts = { onClick: noop, fallbackLang: "en", direction: "later", disabled: false } as const;
   const first = rowOf(mountShiftButton(form, opts));
   const second = rowOf(mountShiftButton(form, opts));
   assert.equal(second, first);
@@ -175,7 +176,7 @@ test("mountShiftButton: 何度呼んでも行は1つ", () => {
 
 test("mountShiftButton: 行が2つ以上あれば、DOM の並びで最初の行を残して他を外す", () => {
   const { root, els, form } = mountedEndOf(openNames, 4);
-  const opts = { onClick: noop, fallbackLang: "en", direction: "later" } as const;
+  const opts = { onClick: noop, fallbackLang: "en", direction: "later", disabled: false } as const;
   const mounted = rowOf(mountShiftButton(form, opts));
   const firstExtra = shiftRowNamed("firstExtra");
   const secondExtra = shiftRowNamed("secondExtra");
@@ -202,35 +203,57 @@ test("mountShiftButton: 作ったボタンのクリックが onClick を呼ぶ(�
     return el;
   };
   const calls: string[] = [];
-  mountShiftButton(form, { onClick: () => calls.push("first"), fallbackLang: "en", direction: "later" });
+  mountShiftButton(form, { onClick: () => calls.push("first"), fallbackLang: "en", direction: "later", disabled: false });
   assert.equal(listeners.length, 1);
   assert.equal(listeners[0]?.type, "click");
   listeners[0]?.handler();
   assert.deepEqual(calls, ["first"]);
-  mountShiftButton(form, { onClick: () => calls.push("second"), fallbackLang: "en", direction: "later" });
+  mountShiftButton(form, { onClick: () => calls.push("second"), fallbackLang: "en", direction: "later", disabled: false });
   assert.equal(listeners.length, 1);
   assert.equal(shiftRowsOf(root).length, 1);
 });
 
 test("mountShiftButton: doc の lang が空なら fallbackLang で文言が決まる", () => {
   const empty = mountedEndOf(editNames, 2, "");
-  const jaRow = rowOf(mountShiftButton(empty.form, { onClick: noop, fallbackLang: "ja-JP", direction: "later" }));
+  const jaRow = rowOf(mountShiftButton(empty.form, { onClick: noop, fallbackLang: "ja-JP", direction: "later", disabled: false }));
   assert.equal(jaRow.children[0]?.textContent, "5分ずらす");
   const enEmpty = mountedEndOf(editNames, 2, "");
-  const enRow = rowOf(mountShiftButton(enEmpty.form, { onClick: noop, fallbackLang: "en-US", direction: "later" }));
+  const enRow = rowOf(mountShiftButton(enEmpty.form, { onClick: noop, fallbackLang: "en-US", direction: "later", disabled: false }));
   assert.equal(enRow.children[0]?.textContent, "Shift 5min");
   // doc の lang があればそちらが優先
   const docJa = mountedEndOf(editNames, 2, "ja");
-  const row = rowOf(mountShiftButton(docJa.form, { onClick: noop, fallbackLang: "en-US", direction: "later" }));
+  const row = rowOf(mountShiftButton(docJa.form, { onClick: noop, fallbackLang: "en-US", direction: "later", disabled: false }));
   assert.equal(row.children[0]?.textContent, "5分ずらす");
 });
 
 test("mountShiftButton: direction で文言が決まり、置いてある行も direction に合わせて書き換える", () => {
   const { form } = mountedEndOf(editNames, 2, "ja");
-  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "earlier" }));
+  const row = rowOf(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "earlier", disabled: false }));
   assert.equal(row.children[0]?.textContent, "5分戻す");
-  mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later" });
+  mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later", disabled: false });
   assert.equal(row.children[0]?.textContent, "5分ずらす");
+});
+
+test("mountShiftButton: disabled ならボタンを押せなくして理由を title に出し、替わっても行は作り直さず属性だけ合わせる", () => {
+  const { root, form } = mountedEndOf(editNames, 2, "ja");
+  const doc = root.ownerDocument;
+  if (!doc) {
+    throw new Error("no ownerDocument");
+  }
+  doc.createElement = (tag: string) => treeEl(tag);
+  const buttonOf = (row: HTMLElement) => rowOf(row).children[0] as unknown as { disabled: boolean; title: string };
+  const row = mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later", disabled: true });
+  assert.equal(buttonOf(row).disabled, true);
+  assert.equal(buttonOf(row).title, "この予定は5分動かせません");
+  assert.equal(mountShiftButton(form, { onClick: noop, fallbackLang: "en", direction: "later", disabled: false }), row);
+  assert.equal(shiftRowsOf(root).length, 1);
+  assert.equal(buttonOf(row).disabled, false);
+  assert.equal(buttonOf(row).title, "");
+});
+
+test("shiftButtonDisabledReason: lang が ja で始まれば日本語、それ以外は英語", () => {
+  assert.equal(shiftButtonDisabledReason("ja-JP"), "この予定は5分動かせません");
+  assert.equal(shiftButtonDisabledReason("en-US"), "This event can't be moved by 5 minutes");
 });
 
 test("createShiftRow: 行は shift5min-row、ボタンは custom-shift-button で、クリックを束ねる", () => {

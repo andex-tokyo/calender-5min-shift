@@ -66,6 +66,8 @@ test("endFix: 直すと終了が開始の1分後になるなら、その時刻�
   assert.deepEqual(endFixOf(rangeOf(720, 726), 740, rangeOf(740, 746)), fixTo(741));
 });
 
-test("endFix: 直すと終了が日付を越えるなら keep", () => {
+// 日付をまたぐと、Google は終了日を開始の日に戻さないので直さない(2026-12-02 実機で確認)。
+test("endFix: 直すと終了が日付を越える、または Google が翌日に送った終了を戻すことになるなら keep", () => {
   assert.deepEqual(endFixOf(rangeOf(605, 1425), 615, rangeOf(615, 1435)), keep);
+  assert.deepEqual(endFixOf(rangeOf(1320, 1435), 1325, rangeOf(1325, 0)), keep);
 });
